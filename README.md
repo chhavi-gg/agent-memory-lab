@@ -1,6 +1,6 @@
 # Agent Memory Lab
 
-![A chat with a line across it. The agent sees only what is below the line](docs/cover.jpg)
+![A long chat is cut, summarised or searched, and the agent knows only what fits](docs/cover.jpg)
 
 **[Open the lab](https://chhavi-gg.github.io/agent-memory-lab/)**
 
