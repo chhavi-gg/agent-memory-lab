@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Memory Lab</title>
+<meta name="description" content="Shrink an AI agent's memory and watch what it forgets. Then try three ways to fix it.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Agent Memory Lab">
+<meta property="og:description" content="Shrink an AI agent's memory and watch what it forgets. Then try three ways to fix it.">
+<meta property="og:url" content="https://chhavi-gg.github.io/agent-memory-lab/">
+<meta property="og:image" content="https://chhavi-gg.github.io/agent-memory-lab/docs/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23153d35'/><rect x='7' y='7' width='18' height='4' rx='2' fill='%233f6a60'/><rect x='7' y='14' width='18' height='4' rx='2' fill='%23c8f169'/><rect x='7' y='21' width='12' height='4' rx='2' fill='%23c8f169'/></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <section class="controls">
+    <h1>What does an agent forget?</h1>
+    <p>An AI model remembers nothing by itself. Each time, it reads only what fits in its context window. Make the window smaller and see which questions it can still answer.</p>
+
+    <div class="slider">
+      <label for="room">Memory size</label><output id="used" for="room"></output>
+      <input id="room" type="range" min="20" max="220" value="100">
+    </div>
+
+    <fieldset>
+      <legend>When it fills up</legend>
+      <label><input type="radio" name="method" value="recent" checked><span><b>Drop the oldest</b> Simple. Early details go first.</span></label>
+      <label><input type="radio" name="method" value="summary"><span><b>Keep a summary</b> The gist stays. Exact details may not.</span></label>
+      <label><input type="radio" name="method" value="search"><span><b>Look it up</b> Finds old messages that share a word with the question.</span></label>
+    </fieldset>
+
+    <h2>Can it still answer?</h2>
+    <ul id="questions"></ul>
+  </section>
+
+  <section class="chat" aria-label="The conversation">
+    <ol id="messages"></ol>
+    <form id="add"><input id="text" type="text" maxlength="200" placeholder="Add a message to push old ones out" aria-label="New message" autocomplete="off"><button>Add</button></form>
+  </section>
+</main>
+<footer>There is no AI on this page. Simple rules show the idea, and the summaries were written in advance. <a href="https://github.com/chhavi-gg/agent-memory-lab">Read the code</a></footer>
+<script type="module" src="page.js"></script>
+</body>
+</html>
