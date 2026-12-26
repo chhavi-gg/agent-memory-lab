@@ -1,0 +1,4 @@
+The icons are from Fluent UI System Color Icons, copyright (c) Microsoft Corporation, MIT licence:
+https://github.com/microsoft/fluentui-system-icons/blob/main/LICENSE
+
+linkedin.svg is a trademark of LinkedIn.

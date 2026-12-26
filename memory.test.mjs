@@ -1,24 +1,25 @@
 // Run with: node --test
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CHAT, QUESTIONS, ask, remember, size } from './memory.js';
+import { CHAT, METHODS, QUESTIONS, knows, words, wordsAt } from './memory.js';
 
-const score = (room, method) => QUESTIONS.map((q) => ask(CHAT, room, method, q));
+const score = (id) => { const sent = METHODS.find((m) => m.id === id).send(CHAT); return QUESTIONS.map((q) => knows(sent, q)); };
 
-test('with enough room every method answers everything', () => {
-  for (const method of ['recent', 'summary', 'search']) assert.deepEqual(score(400, method), [true, true, true, true], method);
+test('each method forgets something different', () => {
+  assert.deepEqual(score('all'), [true, true, true, true]);
+  assert.deepEqual(score('recent'), [false, false, false, true]);
+  assert.deepEqual(score('summary'), [false, true, false, true]); // the summary left out the exact number
+  assert.deepEqual(score('facts'), [true, true, false, true]); // nobody saved the colour
 });
 
-test('each method forgets something different when space is short', () => {
-  assert.deepEqual(score(100, 'recent'), [false, false, false, true]);
-  assert.deepEqual(score(100, 'summary'), [true, true, false, true]); // the summary left out the exact code
-  assert.deepEqual(score(100, 'search'), [true, false, true, true]); // "satay" and "peanut" share no words
+test('the order number is only in the first message', () => {
+  for (let count = 1; count < CHAT.length; count++) assert.equal(knows(CHAT.slice(-count).map((m) => m.text), QUESTIONS[0]), false);
+  assert.equal(knows(CHAT.map((m) => m.text), QUESTIONS[0]), true);
 });
 
-test('memory never goes over its limit', () => {
-  for (const method of ['recent', 'summary', 'search']) for (let room = 0; room <= 300; room += 7) for (const q of QUESTIONS) {
-    const { extra, from } = remember(CHAT, room, method, q.text);
-    const used = [...extra, ...CHAT.slice(from).map((m) => m.text)].reduce((total, text) => total + size(text), 0);
-    assert.ok(used <= room, `${method} used ${used} of ${room}`);
+test('only sending everything grows with the chat', () => {
+  for (const method of METHODS) {
+    assert.equal(wordsAt(method, CHAT.length), words(method.send(CHAT)), method.id);
+    assert.equal(wordsAt(method, 1000) > wordsAt(method, 10), method.id === 'all', method.id);
   }
 });

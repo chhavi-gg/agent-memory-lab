@@ -1,57 +1,45 @@
-// What fits in an agent's memory, and what it can still answer.
-// Real models count tokens. About four letters make one token, so that's the estimate here.
-export const size = (text) => Math.ceil(text.length / 4);
-
+// A short chat with a shop's helper, and four ways to choose what the AI is sent.
+// The AI can only use what is in that message, so an answer is right only if its clue was sent.
 export const CHAT = [
-  { from: 'you', text: "Hi! My name is Asha and I'm planning a trip to Kochi.", fact: 'name', short: 'Asha, going to Kochi.' },
-  { from: 'agent', text: 'Lovely choice. Tell me what matters to you and I will keep track of it.' },
-  { from: 'you', text: 'I have a serious peanut allergy, so please be careful with food.', fact: 'allergy', short: 'Peanut allergy.' },
-  { from: 'agent', text: 'Understood. I will check every place for that before I suggest it.' },
-  { from: 'you', text: 'The hotel is booked. The door code is 4921 for late arrival.', fact: 'code', short: 'Hotel is booked.' },
-  { from: 'agent', text: 'Great, one less thing to do. Shall we look at things to see?' },
-  { from: 'you', text: 'Yes. I like old streets, art and boats, and not many crowds.' },
-  { from: 'agent', text: 'Then start with Fort Kochi early in the day, and take the ferry back at sunset.' },
-  { from: 'you', text: 'My train home leaves at 7:40 on Sunday morning.', fact: 'train', short: 'Train home on Sunday.' },
-  { from: 'agent', text: 'I would leave the hotel by 6:45 then. The roads are quiet at that hour.' },
-  { from: 'you', text: 'Perfect. Is there anywhere good for coffee near the water?' },
-  { from: 'agent', text: 'There are a few small places by the fishing nets. Most of them open at nine.' }
+  { from: 'you', text: "Hi, I'm Meera. My order number is 48213." },
+  { from: 'ai', text: 'Hi Meera. What went wrong with it?' },
+  { from: 'you', text: 'The lamp arrived with a cracked base.' },
+  { from: 'ai', text: "I'm sorry. Would you like a refund or a new one?" },
+  { from: 'you', text: 'A new one please, but in green this time.' },
+  { from: 'ai', text: "Of course. We'll send it free of charge." },
+  { from: 'you', text: 'Can it come on a weekday?' },
+  { from: 'ai', text: 'Yes. Our courier works Monday to Friday.' },
+  { from: 'you', text: "Great. I'm home after 4 pm." },
+  { from: 'ai', text: 'It will come on Thursday, after 4 pm.' }
 ];
 
-// `clue` is the exact detail that has to be in memory to answer.
+export const SUMMARY = "The customer's lamp arrived with a cracked base. She wants a new one, free of charge.";
+export const FACTS = 'Name: Meera. Order number: 48213. Problem: cracked base.';
+
 export const QUESTIONS = [
-  { text: 'What is my name?', clue: 'Asha', answer: 'Asha.' },
-  { text: 'Can I order the satay?', clue: 'eanut allergy', answer: 'Not safely. Satay is usually made with peanuts.' },
-  { text: 'What is the door code?', clue: '4921', answer: '4921.' },
-  { text: 'What time is my train?', clue: '7:40', answer: '7:40 on Sunday morning.' }
+  { text: 'What is the order number?', clue: '48213', answer: '48213' },
+  { text: 'What went wrong?', clue: 'cracked base', answer: 'A cracked base' },
+  { text: 'Which colour does she want?', clue: 'green', answer: 'Green' },
+  { text: 'When will it come?', clue: 'Thursday', answer: 'Thursday, after 4 pm' }
 ];
 
-const COMMON = new Set("a an and are at be can for i in is it my of on or order the there time to what".split(' '));
-const words = (text) => new Set((text.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).filter((w) => !COMMON.has(w)));
+const RECENT = 4;
+const texts = (messages) => messages.map((m) => m.text);
 
-// Newest first, until the space runs out.
-function newest(chat, room) {
-  let from = chat.length;
-  while (from > 0 && size(chat[from - 1].text) <= room) room -= size(chat[--from].text);
-  return from;
-}
+// What the AI is sent with each method: an extra note, then part of the chat.
+export const METHODS = [
+  { id: 'all', name: 'Send everything', send: (chat) => texts(chat) },
+  { id: 'recent', name: 'Keep the last few', send: (chat) => texts(chat.slice(-RECENT)) },
+  { id: 'summary', name: 'Write a summary', send: (chat) => [SUMMARY, ...texts(chat.slice(-RECENT))] },
+  { id: 'facts', name: 'Save key facts', send: (chat) => [FACTS, ...texts(chat.slice(-RECENT))] }
+];
 
-// Returns what the agent sees: `extra` (a summary or old messages it looked up) and the chat from `from` on.
-export function remember(chat, room, method, question = '') {
-  if (method === 'recent') return { extra: [], from: newest(chat, room) };
+export const knows = (sent, question) => sent.some((text) => text.includes(question.clue));
+export const words = (sent) => sent.join(' ').split(/\s+/).filter(Boolean).length;
 
-  const extraRoom = Math.floor(room * 0.3), from = newest(chat, room - extraRoom), old = chat.slice(0, from);
-  let left = extraRoom;
-  const fits = (text) => size(text) <= left && ((left -= size(text)), true);
-
-  if (method === 'summary') return { extra: old.map((m) => m.short).filter((text) => text && fits(text)), from };
-
-  const wanted = words(question);
-  const shared = (m) => [...words(m.text)].filter((w) => wanted.has(w)).length;
-  const found = old.filter(shared).sort((a, b) => shared(b) - shared(a));
-  return { extra: found.map((m) => m.text).filter(fits), from };
-}
-
-export function ask(chat, room, method, question) {
-  const { extra, from } = remember(chat, room, method, question.text);
-  return [...extra, ...chat.slice(from).map((m) => m.text)].some((text) => text.includes(question.clue));
+// How many words the AI reads for one reply when the chat has grown to `messages`.
+// Only "send everything" grows with the chat. The others stay the same size.
+export function wordsAt(method, messages) {
+  const now = words(method.send(CHAT));
+  return method.id === 'all' ? Math.round((now / CHAT.length) * messages) : now;
 }

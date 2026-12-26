@@ -1,24 +1,34 @@
 # Agent Memory Lab
 
-![A long chat is cut, summarised or searched, and the agent knows only what fits](docs/cover.jpg)
+![Four ways to help an AI remember: send everything, keep the recent part, write a summary, save key facts](docs/cover.jpg)
 
 **[Open the lab](https://chhavi-gg.github.io/agent-memory-lab/)**
 
-An AI model remembers nothing by itself. Each time, it reads only what fits in its context window. Make the window smaller here and watch what the agent forgets.
+You gave a shop's AI your order number. Five minutes later it asks for it again. Why?
 
-![The page, with the memory slider, three methods and four questions](docs/page.jpg)
+An AI model starts from zero for every reply. It only knows what the app sends it. This lab shows that in four small steps.
 
-## Things to try
+![The lab: four methods, what the AI is sent and what it can still answer](docs/page.jpg)
 
-1. Choose **Drop the oldest** and shrink the memory. It forgets the peanut allergy, then still sounds confident about the train.
-2. Switch to **Keep a summary**. The allergy is back, but the door code is gone. Summaries lose exact details.
-3. Switch to **Look it up**. The door code is back, but it misses the allergy, because "satay" and "peanut" are different words.
+## The four steps
 
-None of the three is best. Real agents often mix them: keep recent messages, summarise older ones, and store must-know facts separately.
+1. **The problem.** Read the chat and guess what went wrong.
+2. **What the AI saw.** Move a slider to send more of the chat, until it finds the number.
+3. **Four ways to fix it.** Compare what each one remembers and how much the AI has to read.
+4. **Which one to use.** One chart for planning your own.
+
+| Method | Order number | What went wrong | Colour | Delivery day | Long chats |
+| --- | --- | --- | --- | --- | --- |
+| Send everything | Yes | Yes | Yes | Yes | Slow and expensive |
+| Keep the last few | No | No | No | Yes | Cheap |
+| Write a summary | No | Yes | No | Yes | Cheap |
+| Save key facts | Yes | Yes | No | Yes | Cheap |
+
+No single one is best, so good helpers mix them.
 
 ## How it works
 
-[memory.js](memory.js) is the whole idea in one short file. There is no AI on the page: simple rules show what would fit, and the summaries were written in advance. Token counts are estimates, at about four letters each.
+This is a simulation. The shop is made up and no AI runs on the page. [memory.js](memory.js) decides what is sent, and an answer counts only if its detail was in there. The summary and the key facts were written by hand. For a long chat, the word count assumes messages as long as these ones.
 
 ## Run it yourself
 
@@ -27,5 +37,7 @@ python -m http.server
 ```
 
 Open http://localhost:8000. To check your changes, run `node --test`.
+
+The icons are from Microsoft's Fluent set. See [img/LICENSE.txt](img/LICENSE.txt).
 
 [MIT licence](LICENSE)
